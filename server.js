@@ -23,14 +23,21 @@ app.use(session({
     }
 }));
 
+
 const db = mysql.createPool({
-    host: "localhost",
-    user: "root",
-    password: "Kani@2007",
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    port: 4000,
     database: "resume_builder",
     waitForConnections: true,
-    connectionLimit: 10
+    connectionLimit: 10,
+    ssl: {
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true
+    }
 });
+
 
 db.getConnection((err, connection) => {
     if (err) {
@@ -223,7 +230,8 @@ app.post("/save-resume", async (req, res) => {
     }
 });
 
+const PORT = process.env.PORT || 3000;
 
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
