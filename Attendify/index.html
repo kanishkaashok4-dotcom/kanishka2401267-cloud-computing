@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendify | Attendance Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- GLOBAL TOAST CONTAINER -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- FRONT PAGE -->
+
+<section id="homePage" class="page landing">
+
+    <nav class="navbar">
+        <h2>Attend<span>ify.</span></h2>
+        <button class="nav-btn" onclick="showLogin()">Login</button>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-text">
+            <span class="tag">SMART ATTENDANCE SYSTEM</span>
+
+            <h1>Attendance Made<br>
+                <span>Simple & Smarter.</span>
+            </h1>
+
+            <p>
+                A smarter way to manage student attendance.
+                Track weekly records, manage students and
+                monitor attendance in one place.
+            </p>
+
+            <button class="primary-btn" onclick="showLogin()">
+                Get Started →
+            </button>
+
+            <div class="features">
+                <div><h3>01</h3><p>Easy Tracking</p></div>
+                <div><h3>02</h3><p>Weekly Reports</p></div>
+                <div><h3>03</h3><p>Smart Dashboard</p></div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-card">
+                <div class="visual-top">
+                    <span>Weekly Overview</span>
+                    <span>● Live Preview</span>
+                </div>
+
+                <h2>92.5%</h2>
+                <p>Overall Attendance</p>
+
+                <div class="progress"><div></div></div>
+
+                <div class="visual-stats">
+                    <div><h3>24</h3><p>Present</p></div>
+                    <div><h3>03</h3><p>Absent</p></div>
+                </div>
+
+                <div class="week">
+                    <span>M</span><span>T</span><span>W</span>
+                    <span>T</span><span>F</span><span>S</span><span>S</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- LOGIN PAGE -->
+
+<section id="loginPage" class="page auth-page hidden">
+    <div class="auth-card">
+
+        <div class="auth-logo">Attend<span>ify.</span></div>
+
+        <h1>Welcome Back!</h1>
+        <p>Login to your attendance account.</p>
+
+        <div id="loginAlert" class="inline-alert hidden"></div>
+
+        <form onsubmit="login(event)">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="loginPassword"
+                   placeholder="Enter your password" required>
+
+            <label>Login As</label>
+            <select id="loginRole">
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button type="submit" class="primary-btn">Login →</button>
+        </form>
+
+        <p class="switch">
+            Don't have an account?
+            <a onclick="showSignup()">Sign Up</a>
+        </p>
+
+        <a class="back-link" onclick="showHome()">← Back to Home</a>
+    </div>
+</section>
+
+
+<!-- SIGNUP PAGE -->
+
+<section id="signupPage" class="page auth-page hidden">
+    <div class="auth-card">
+
+        <div class="auth-logo">Attend<span>ify.</span></div>
+
+        <h1>Create Account</h1>
+        <p>Join the attendance management system.</p>
+
+        <div id="signupAlert" class="inline-alert hidden"></div>
+
+        <form onsubmit="signup(event)">
+            <label>Full Name</label>
+            <input type="text" id="signupName"
+                   placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="signupEmail"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="signupPassword"
+                   placeholder="Create password" required minlength="6">
+
+            <label>Register As</label>
+            <select id="signupRole" onchange="toggleSignupAcademicFields()">
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <div id="signupAcademicFields">
+                <div id="signupRegisterGroup">
+                    <label>Register Number <small>(Optional)</small></label>
+                    <input type="text" id="signupRegisterNumber"
+                           placeholder="e.g. CSE2026010">
+                </div>
+
+                <div class="form-row-2">
+                    <div>
+                        <label>Class <small>(Optional)</small></label>
+                        <input type="text" id="signupClass"
+                               placeholder="e.g. CSE">
+                    </div>
+                    <div>
+                        <label>Section <small>(Optional)</small></label>
+                        <input type="text" id="signupSection"
+                               placeholder="e.g. A">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Create Account →
+            </button>
+        </form>
+
+        <p class="switch">
+            Already have an account?
+            <a onclick="showLogin()">Login</a>
+        </p>
+    </div>
+</section>
+
+
+<!-- DASHBOARD PAGE -->
+
+<section id="dashboardPage" class="page dashboard hidden">
+
+    <aside class="sidebar">
+        <h2>Attend<span>ify.</span></h2>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <!-- Student & Admin Navigation -->
+        <div id="defaultNavMenu">
+            <a class="active" id="dashboardLink"
+               onclick="showSection('dashboard')">▦ &nbsp; Dashboard</a>
+
+            <a id="attendanceLink"
+               onclick="showSection('attendance')">▣ &nbsp; Attendance</a>
+
+            <a id="reportsLink"
+               onclick="showSection('reports')">▤ &nbsp; Reports</a>
+        </div>
+
+        <!-- Faculty Navigation -->
+        <div id="facultyNavMenu" class="hidden">
+            <a class="active" id="facultyDashboardLink"
+               onclick="showFacultySection('facultyDashboard')">▦ &nbsp; Dashboard</a>
+
+            <a id="facultyMarkLink"
+               onclick="showFacultySection('facultyMark')">✓ &nbsp; Mark Attendance</a>
+
+            <a id="facultyManageLink"
+               onclick="showFacultySection('facultyManage')">✎ &nbsp; Manage Attendance</a>
+
+            <a id="facultyReportsLink"
+               onclick="showFacultySection('facultyReports')">▤ &nbsp; Reports</a>
+
+            <a id="facultyStudentsLink"
+               onclick="showFacultySection('facultyStudents')">👥 &nbsp; Students</a>
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="dash-header">
+            <div>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p id="pageSubtitle">Welcome to your attendance overview.</p>
+            </div>
+
+            <div class="profile-area">
+
+                <button class="profile" onclick="toggleProfileMenu()">
+                    <div class="avatar" id="avatar">U</div>
+                    <div>
+                        <h4 id="userName">User</h4>
+                        <p id="userRole">Student</p>
+                    </div>
+                    <span>⌄</span>
+                </button>
+
+                <div class="profile-menu hidden" id="profileMenu">
+
+                    <button onclick="viewProfile()">👤 View Profile</button>
+
+                    <button onclick="openEditProfile()">✏️ Edit Profile</button>
+
+                    <button onclick="openSettings()">⚙️ Settings</button>
+
+                    <hr>
+
+                    <button class="logout-option" onclick="logout()">↪ Logout</button>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- STUDENT / ADMIN DASHBOARD SECTION -->
+
+        <div id="dashboardSection">
+
+            <div class="welcome-box">
+                <h2 id="welcomeText">Welcome!</h2>
+                <p id="welcomeSubtext">Here is your attendance summary for this week.</p>
+            </div>
+
+            <!-- Student / Admin Stat Grid -->
+            <div id="studentAdminStats" class="stat-grid">
+                <div class="stat-card">
+                    <span>Present Days</span>
+                    <h1 id="presentCount">0</h1>
+                    <small>Days attended</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Absent Days</span>
+                    <h1 id="absentCount">0</h1>
+                    <small>Days missed</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance Rate</span>
+                    <h1 id="percentage">0%</h1>
+                    <small>Weekly percentage</small>
+                </div>
+            </div>
+
+            <!-- ADMIN MARK ATTENDANCE SECTION (preserved for Admin) -->
+            <div id="adminMarkSection" class="content-card hidden">
+                <h2>Mark Attendance</h2>
+                <p>Select a student and update attendance.</p>
+
+                <div id="adminMarkAlert" class="inline-alert hidden"></div>
+
+                <label>Student</label>
+                <select id="studentSelect"></select>
+
+                <label>Date</label>
+                <input type="date" id="attendanceDate">
+
+                <label>Status</label>
+                <select id="attendanceStatus">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                </select>
+
+                <button class="primary-btn" onclick="markAdminAttendance()">
+                    Save Attendance
+                </button>
+            </div>
+
+            <!-- ADMIN SECTION -->
+            <div id="adminSection" class="content-card hidden">
+                <h2>Registered Users</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Class / Section</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- STUDENT / ADMIN ATTENDANCE SECTION -->
+
+        <div id="attendanceSection" class="content-card hidden">
+            <h2>Weekly Attendance</h2>
+            <p>Attendance records from Monday to Sunday.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- STUDENT / ADMIN REPORTS SECTION -->
+
+        <div id="reportsSection" class="hidden">
+
+            <div class="welcome-box">
+                <h2>Attendance Reports</h2>
+                <p>Your weekly attendance performance.</p>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span>Present Days</span>
+                    <h1 id="reportPresent">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Absent Days</span>
+                    <h1 id="reportAbsent">0</h1>
+                </div>
+
+                <div class="stat-card">
+                    <span>Attendance Rate</span>
+                    <h1 id="reportPercentage">0%</h1>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- ========================================================= -->
+        <!-- FACULTY DEDICATED VIEWS                                   -->
+        <!-- ========================================================= -->
+
+        <!-- 1. FACULTY DASHBOARD -->
+        <div id="facultyDashboardSection" class="hidden">
+            <div class="welcome-box faculty-welcome">
+                <div>
+                    <h2 id="facultyWelcomeText">Welcome, Faculty!</h2>
+                    <p id="facultyAssignedSummary">Manage attendance and monitor student engagement across your authorized sections.</p>
+                </div>
+                <div class="quick-actions">
+                    <button class="primary-btn" onclick="showFacultySection('facultyMark')">✓ Mark Today's Attendance</button>
+                    <button class="secondary-btn" onclick="showFacultySection('facultyManage')">✎ Manage Records</button>
+                </div>
+            </div>
+
+            <div class="stat-grid stat-grid-4">
+                <div class="stat-card">
+                    <span>Total Students</span>
+                    <h1 id="facTotalStudents">0</h1>
+                    <small>In your authorized sections</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Present Today</span>
+                    <h1 id="facPresentToday" class="text-success">0</h1>
+                    <small id="facTodayDateLabel">Today's check-ins</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Absent Today</span>
+                    <h1 id="facAbsentToday" class="text-danger">0</h1>
+                    <small>Students absent today</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Today's Attendance %</span>
+                    <h1 id="facTodayPercentage">0%</h1>
+                    <small id="facMarkedCountLabel">0 marked today</small>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>Recent Attendance Activity</h2>
+                        <p>Latest attendance entries recorded or updated across your sections.</p>
+                    </div>
+                    <button class="outline-btn" onclick="loadFacultyDashboard()">↻ Refresh</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Register No</th>
+                                <th>Student Name</th>
+                                <th>Class & Section</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyRecentTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 2. FACULTY MARK ATTENDANCE -->
+        <div id="facultyMarkSection" class="hidden">
+            <div class="content-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>Mark Class Attendance</h2>
+                        <p>Select your authorized class, section, and date to mark student attendance.</p>
+                    </div>
+                </div>
+
+                <div class="filter-grid">
+                    <div>
+                        <label for="markClassSelect">Class</label>
+                        <select id="markClassSelect" onchange="onMarkClassChange()"></select>
+                    </div>
+                    <div>
+                        <label for="markSectionSelect">Section</label>
+                        <select id="markSectionSelect"></select>
+                    </div>
+                    <div>
+                        <label for="markDateInput">Attendance Date</label>
+                        <input type="date" id="markDateInput">
+                    </div>
+                    <div class="filter-action-cell">
+                        <button class="primary-btn" onclick="loadMarkAttendanceSheet()">Load Students</button>
+                    </div>
+                </div>
+
+                <div id="markAlert" class="inline-alert hidden"></div>
+
+                <div id="markSheetContainer" class="hidden">
+                    <div class="bulk-toolbar">
+                        <div class="bulk-buttons">
+                            <button type="button" class="outline-btn success-outline" onclick="markAllStudents('Present')">✓ Mark All Present</button>
+                            <button type="button" class="outline-btn danger-outline" onclick="markAllStudents('Absent')">✕ Mark All Absent</button>
+                        </div>
+                        <div class="bulk-summary" id="markLiveSummary">
+                            0 Present · 0 Absent
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Register No</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                    <th>Mark Status</th>
+                                    <th>Record State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="markStudentsTable"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="form-footer-actions">
+                        <button id="saveAttendanceBtn" class="primary-btn" onclick="submitMarkAttendance()">
+                            Save Attendance to Database
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 3. FACULTY UPDATE & MANAGE ATTENDANCE -->
+        <div id="facultyManageSection" class="hidden">
+            <div class="content-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>Update & Manage Attendance</h2>
+                        <p>Search previously recorded attendance by date, class, section, or student and update status safely.</p>
+                    </div>
+                </div>
+
+                <div class="filter-grid filter-grid-5">
+                    <div>
+                        <label for="manageDateInput">Date</label>
+                        <input type="date" id="manageDateInput">
+                    </div>
+                    <div>
+                        <label for="manageClassSelect">Class</label>
+                        <select id="manageClassSelect" onchange="onManageClassChange()"></select>
+                    </div>
+                    <div>
+                        <label for="manageSectionSelect">Section</label>
+                        <select id="manageSectionSelect"></select>
+                    </div>
+                    <div>
+                        <label for="manageSearchInput">Search Student</label>
+                        <input type="text" id="manageSearchInput" placeholder="Name or Register No">
+                    </div>
+                    <div class="filter-action-cell filter-btn-pair">
+                        <button class="primary-btn" onclick="loadManageRecords()">Search</button>
+                        <button class="outline-btn" onclick="resetManageFilters()">Clear</button>
+                    </div>
+                </div>
+
+                <div id="manageAlert" class="inline-alert hidden"></div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Register No</th>
+                                <th>Student Name</th>
+                                <th>Class & Section</th>
+                                <th>Saved Status</th>
+                                <th>Update Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manageRecordsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 4. FACULTY ATTENDANCE REPORTS -->
+        <div id="facultyReportsSection" class="hidden">
+            <div class="content-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>Attendance Reports & Shortage Monitor</h2>
+                        <p>Analyze daily, weekly, and monthly attendance, identify students below 75%, and export CSV reports.</p>
+                    </div>
+                    <button class="primary-btn" onclick="downloadReportCsv()">⬇ Download CSV</button>
+                </div>
+
+                <div class="filter-grid filter-grid-5">
+                    <div>
+                        <label for="reportPeriodSelect">Report Period</label>
+                        <select id="reportPeriodSelect">
+                            <option value="daily">Daily</option>
+                            <option value="weekly" selected>Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reportDateInput">Reference Date</label>
+                        <input type="date" id="reportDateInput">
+                    </div>
+                    <div>
+                        <label for="reportClassSelect">Class</label>
+                        <select id="reportClassSelect" onchange="onReportClassChange()"></select>
+                    </div>
+                    <div>
+                        <label for="reportSectionSelect">Section</label>
+                        <select id="reportSectionSelect"></select>
+                    </div>
+                    <div>
+                        <label for="reportSearchInput">Student Filter</label>
+                        <input type="text" id="reportSearchInput" placeholder="Name or Register No">
+                    </div>
+                </div>
+
+                <div class="report-toolbar">
+                    <label class="checkbox-pill">
+                        <input type="checkbox" id="reportBelow75Toggle" onchange="loadFacultyReports()">
+                        <span>Show only students below 75% attendance</span>
+                    </label>
+                    <div class="report-range-badge" id="reportRangeBadge">Range: --</div>
+                    <button class="primary-btn" onclick="loadFacultyReports()">Generate Report</button>
+                </div>
+
+                <div id="reportAlert" class="inline-alert hidden"></div>
+            </div>
+
+            <div class="stat-grid stat-grid-4">
+                <div class="stat-card">
+                    <span>Total Present Records</span>
+                    <h1 id="facRepPresent" class="text-success">0</h1>
+                    <small>Across selected period</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Absent Records</span>
+                    <h1 id="facRepAbsent" class="text-danger">0</h1>
+                    <small>Across selected period</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Overall Attendance %</span>
+                    <h1 id="facRepPercent">0%</h1>
+                    <small id="facRepTotalRecords">0 total records</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Below 75% Threshold</span>
+                    <h1 id="facRepBelow75" class="text-warning">0</h1>
+                    <small>Students needing attention</small>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h2>Student-wise Attendance Summary</h2>
+                <p>Students with attendance below 75% are highlighted for quick review.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Register No</th>
+                                <th>Student Name</th>
+                                <th>Class & Section</th>
+                                <th>Total Classes</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Percentage</th>
+                                <th>Standing</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyReportsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 5. FACULTY STUDENT MANAGEMENT (READ-ONLY ROSTER + HISTORY) -->
+        <div id="facultyStudentsSection" class="hidden">
+            <div class="content-card">
+                <div class="card-header-row">
+                    <div>
+                        <h2>Assigned Students</h2>
+                        <p>View students in your authorized classes, search by name or register number, and inspect individual attendance history.</p>
+                    </div>
+                </div>
+
+                <div class="filter-grid">
+                    <div>
+                        <label for="studentsClassSelect">Class</label>
+                        <select id="studentsClassSelect" onchange="onStudentsClassChange()"></select>
+                    </div>
+                    <div>
+                        <label for="studentsSectionSelect">Section</label>
+                        <select id="studentsSectionSelect"></select>
+                    </div>
+                    <div>
+                        <label for="studentsSearchInput">Search Student</label>
+                        <input type="text" id="studentsSearchInput" placeholder="Search by name or register number" oninput="debouncedLoadFacultyStudents()">
+                    </div>
+                    <div class="filter-action-cell">
+                        <button class="primary-btn" onclick="loadFacultyStudents()">Filter Students</button>
+                    </div>
+                </div>
+
+                <div id="studentsAlert" class="inline-alert hidden"></div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Register No</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Class & Section</th>
+                                <th>Present / Total</th>
+                                <th>Attendance %</th>
+                                <th>History</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyStudentsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</section>
+
+
+<!-- VIEW PROFILE MODAL -->
+
+<div id="viewProfileModal" class="modal hidden">
+    <div class="modal-card">
+        <button class="close-btn" onclick="closeModal('viewProfileModal')">×</button>
+
+        <div class="large-avatar" id="profileAvatar">U</div>
+        <h2 id="profileName">User Name</h2>
+        <p id="profileRole">Student</p>
+
+        <div class="profile-details">
+            <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+            <p><strong>Role:</strong> <span id="profileRoleDetail"></span></p>
+            <p id="profileClassRow" class="hidden"><strong>Class / Section:</strong> <span id="profileClassDetail"></span></p>
+        </div>
+
+        <button class="primary-btn" onclick="openEditProfile()">
+            Edit Profile
+        </button>
+    </div>
+</div>
+
+
+<!-- EDIT PROFILE MODAL -->
+
+<div id="editProfileModal" class="modal hidden">
+    <div class="modal-card">
+
+        <button class="close-btn"
+            onclick="closeModal('editProfileModal')">×</button>
+
+        <h2>Edit Profile</h2>
+        <p>Update your personal information.</p>
+
+        <div id="editProfileAlert" class="inline-alert hidden"></div>
+
+        <!-- PROFILE IMAGE -->
+        <div class="image-upload">
+
+            <img id="editProfileImage"
+                 src=""
+                 alt="Profile Preview"
+                 class="edit-avatar">
+
+            <label for="profileImageInput" class="upload-btn">
+                📷 Change Profile Picture
+            </label>
+
+            <input type="file"
+                   id="profileImageInput"
+                   accept="image/*"
+                   onchange="previewProfileImage(event)">
+
+        </div>
+
+        <form onsubmit="saveEditedProfile(event)">
+
+            <label>Full Name</label>
+            <input type="text" id="editName" required>
+
+            <label>Email Address</label>
+            <input type="email" id="editEmail" required>
+
+            <button type="submit" class="primary-btn">
+                Save Changes
+            </button>
+
+        </form>
+    </div>
+</div>
+
+
+<!-- SETTINGS MODAL -->
+
+<div id="settingsModal" class="modal hidden">
+    <div class="modal-card settings-card">
+        <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+
+        <h2>Settings</h2>
+        <p>Customize your Attendify experience & security.</p>
+
+        <div id="settingsAlert" class="inline-alert hidden"></div>
+
+        <div class="setting-item">
+            <label>🎨 Theme</label>
+            <select id="themeControl">
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+            </select>
+        </div>
+
+        <button class="primary-btn" onclick="saveSettings()">
+            Save Theme Settings
+        </button>
+
+        <hr class="modal-divider">
+
+        <form onsubmit="changePassword(event)">
+            <label>Current Password</label>
+            <input type="password" id="currentPasswordInput" placeholder="Enter current password" required>
+
+            <label>New Password</label>
+            <input type="password" id="newPasswordInput" placeholder="Minimum 6 characters" minlength="6" required>
+
+            <button type="submit" class="outline-btn full-width-btn">
+                Update Password
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- CONFIRMATION DIALOG MODAL -->
+
+<div id="confirmModal" class="modal hidden">
+    <div class="modal-card confirm-card">
+        <button class="close-btn" onclick="resolveConfirmModal(false)">×</button>
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <p id="confirmMessage">Are you sure you want to proceed?</p>
+
+        <div class="confirm-actions">
+            <button type="button" class="outline-btn" onclick="resolveConfirmModal(false)">Cancel</button>
+            <button type="button" id="confirmOkBtn" class="primary-btn" onclick="resolveConfirmModal(true)">Confirm Update</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- STUDENT ATTENDANCE HISTORY MODAL -->
+
+<div id="studentHistoryModal" class="modal hidden">
+    <div class="modal-card modal-wide">
+        <button class="close-btn" onclick="closeModal('studentHistoryModal')">×</button>
+
+        <h2 id="historyStudentName">Student History</h2>
+        <p id="historyStudentMeta">--</p>
+
+        <div class="history-stats-row">
+            <div class="mini-stat">
+                <span>Total</span>
+                <strong id="histTotal">0</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Present</span>
+                <strong id="histPresent" class="text-success">0</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Absent</span>
+                <strong id="histAbsent" class="text-danger">0</strong>
+            </div>
+            <div class="mini-stat">
+                <span>Rate</span>
+                <strong id="histPercent">0%</strong>
+            </div>
+        </div>
+
+        <div class="table-wrap modal-table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Class & Section</th>
+                        <th>Status</th>
+                        <th>Marked By</th>
+                    </tr>
+                </thead>
+                <tbody id="studentHistoryTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
