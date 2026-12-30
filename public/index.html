@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendify | Smart College Attendance Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- LANDING PAGE -->
+<section id="homePage" class="landing">
+    <nav class="navbar">
+        <div class="brand-logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f6bed" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Attend<span>ify.</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-soft" onclick="openAuth('login', 'student')">Sign In</button>
+            <button class="btn btn-primary" onclick="openAuth('signup', 'student')">Get Started</button>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-text">
+            <span class="tag">SMART COLLEGE ATTENDANCE SYSTEM</span>
+            <h1>Attendance Made<br><span>Simple, Clear &amp; Connected.</span></h1>
+            <p>
+                A unified college attendance platform for Students, Faculty, and Administrators.
+                Track daily &amp; weekly attendance, monitor subject-wise percentages, and review weekly absentees in real time.
+            </p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="openAuth('login', 'student')">Sign In to Portal</button>
+                <button class="btn btn-outline" onclick="openAuth('signup', 'student')">Create Account</button>
+            </div>
+
+            <div class="role-portal-grid">
+                <button class="role-portal-card" onclick="openAuth('login', 'student')">
+                    <h4>Student Portal</h4>
+                    <p>View percentage, subject stats &amp; weekly absence history.</p>
+                </button>
+                <button class="role-portal-card" onclick="openAuth('login', 'faculty')">
+                    <h4>Faculty Portal</h4>
+                    <p>Mark daily attendance, edit records &amp; track class absentees.</p>
+                </button>
+                <button class="role-portal-card" onclick="openAuth('login', 'admin')">
+                    <h4>Admin Portal</h4>
+                    <p>Manage students, faculty, classes &amp; college-wide reports.</p>
+                </button>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-card">
+                <div class="visual-top">
+                    <span>Weekly Attendance Overview</span>
+                    <span class="visual-badge">● Real-time Sync</span>
+                </div>
+                <h2>94.2%</h2>
+                <p style="color:var(--text-muted); font-size:0.9rem;">College-Wide Weekly Average</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 94%;"></div>
+                </div>
+                <div class="visual-stats">
+                    <div class="visual-stat-box">
+                        <strong>Mon–Sat</strong>
+                        <span>Weekly Tracking</span>
+                    </div>
+                    <div class="visual-stat-box">
+                        <strong>Subject-Wise</strong>
+                        <span>Absentee Alerts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LOGIN PAGE -->
+<section id="loginPage" class="auth-page hidden">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content:center;">Attend<span>ify.</span></div>
+            <h1>Sign In</h1>
+            <p>Select your role and enter your credentials</p>
+        </div>
+
+        <div class="role-tabs" id="loginRoleTabs">
+            <button type="button" class="role-tab active" data-role="student" onclick="setAuthRole('login', 'student')">Student</button>
+            <button type="button" class="role-tab" data-role="faculty" onclick="setAuthRole('login', 'faculty')">Faculty</button>
+            <button type="button" class="role-tab" data-role="admin" onclick="setAuthRole('login', 'admin')">Admin</button>
+        </div>
+
+        <div id="loginAlert" class="inline-alert hidden"></div>
+
+        <form onsubmit="handleLogin(event)" novalidate>
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input type="email" id="loginEmail" placeholder="name@college.edu" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">
+                Sign In as Student
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account? <a onclick="openAuth('signup', currentAuthRole)">Sign Up</a>
+            <br><a onclick="showLanding()" style="display:inline-block; margin-top:8px; color:var(--text-muted);">← Back to Home</a>
+        </div>
+    </div>
+</section>
+
+<!-- SIGNUP PAGE -->
+<section id="signupPage" class="auth-page hidden">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="justify-content:center;">Attend<span>ify.</span></div>
+            <h1>Create Account</h1>
+            <p>Register for your Attendify role portal</p>
+        </div>
+
+        <div class="role-tabs" id="signupRoleTabs">
+            <button type="button" class="role-tab active" data-role="student" onclick="setAuthRole('signup', 'student')">Student</button>
+            <button type="button" class="role-tab" data-role="faculty" onclick="setAuthRole('signup', 'faculty')">Faculty</button>
+            <button type="button" class="role-tab" data-role="admin" onclick="setAuthRole('signup', 'admin')">Admin</button>
+        </div>
+
+        <div id="signupAlert" class="inline-alert hidden"></div>
+
+        <form onsubmit="handleSignup(event)" novalidate>
+            <div class="form-group">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email Address</label>
+                <input type="email" id="signupEmail" placeholder="name@college.edu" required>
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password (min 6 characters)</label>
+                <div class="password-wrap">
+                    <input type="password" id="signupPassword" placeholder="Create a strong password" minlength="6" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('signupPassword', this)" aria-label="Toggle password visibility">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="signupAcademicFields">
+                <div class="form-row">
+                    <div class="form-group" id="signupRegGroup">
+                        <label for="signupRegNo">Register Number</label>
+                        <input type="text" id="signupRegNo" placeholder="e.g. 24CS001">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupDept">Department</label>
+                        <input type="text" id="signupDept" placeholder="e.g. CSE">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupClass">Class / Year</label>
+                        <input type="text" id="signupClass" placeholder="e.g. CSE-II">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupSection">Section</label>
+                        <input type="text" id="signupSection" placeholder="e.g. A">
+                    </div>
+                </div>
+                <div class="form-group hidden" id="signupSubjectGroup">
+                    <label for="signupSubject">Primary Subject</label>
+                    <input type="text" id="signupSubject" placeholder="e.g. Data Structures">
+                </div>
+            </div>
+
+            <button type="submit" id="signupSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">
+                Sign Up as Student
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Already registered? <a onclick="openAuth('login', currentAuthRole)">Sign In</a>
+            <br><a onclick="showLanding()" style="display:inline-block; margin-top:8px; color:var(--text-muted);">← Back to Home</a>
+        </div>
+    </div>
+</section>
+
+<!-- DASHBOARD SHELL -->
+<section id="dashboardPage" class="dashboard-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <div class="brand-logo" style="font-size:1.35rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f6bed" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Attend<span>ify.</span>
+                </div>
+                <span id="sidebarRoleBadge" class="role-pill">Student</span>
+            </div>
+            <nav id="sidebarNav" class="sidebar-nav"></nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="nav-item" onclick="openProfileModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </button>
+            <button class="nav-item" onclick="openSettingsModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+            </button>
+            <button class="nav-item" style="color:var(--danger);" onclick="logout()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </button>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Open menu">☰</button>
+                <div class="topbar-title">
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p id="pageSubtitle">Welcome back to Attendify</p>
+                </div>
+            </div>
+
+            <div class="profile-wrapper">
+                <button class="profile-trigger" onclick="toggleProfileMenu(event)">
+                    <div class="avatar" id="topbarAvatar">U</div>
+                    <span id="topbarUserName" style="font-weight:600; font-size:0.88rem;">User</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">▼</span>
+                </button>
+                <div id="profileMenu" class="profile-menu hidden">
+                    <button onclick="openProfileModal(); closeProfileMenu()">View Profile</button>
+                    <button onclick="openEditProfileModal(); closeProfileMenu()">Edit Profile</button>
+                    <button onclick="openSettingsModal(); closeProfileMenu()">Change Password</button>
+                    <button onclick="openSettingsModal(); closeProfileMenu()">Settings</button>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- ==================== STUDENT VIEWS ==================== -->
+            <div id="studentDashboardView" class="role-view hidden">
+                <div class="card" style="background: linear-gradient(135deg, #eef3ff, #f3efff); border:none;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <h3 id="stuWelcomeName" style="font-size:1.25rem;">Welcome!</h3>
+                            <p id="stuWelcomeMeta" style="color:var(--text-muted); font-size:0.9rem;"></p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="downloadStudentReport()">Download My Report (CSV)</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Overall Attendance</div>
+                        <div class="stat-value" id="stuOverallPct">0%</div>
+                        <div class="stat-sub" id="stuOverallNote">Target: 75% minimum</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Working Days</div>
+                        <div class="stat-value" id="stuWorkingDays">0</div>
+                        <div class="stat-sub" id="stuTotalSessions">0 recorded sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Days Present</div>
+                        <div class="stat-value" style="color:var(--success);" id="stuPresentDays">0</div>
+                        <div class="stat-sub">Sessions attended</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Days Absent</div>
+                        <div class="stat-value" style="color:var(--danger);" id="stuAbsentDays">0</div>
+                        <div class="stat-sub">Sessions missed</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>This Week's Attendance</h3>
+                            <span id="stuWeekRangeLabel" class="badge badge-neutral">Mon–Sat</span>
+                        </div>
+                        <div id="stuWeeklyChart" class="chart-bars"></div>
+                        <div id="stuWeeklyPills" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Weekly Absence List</h3>
+                            <span class="badge badge-absent" id="stuWeeklyAbsentCount">0 Absences</span>
+                        </div>
+                        <div id="stuWeeklyAbsenteesWrap"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Subject-Wise Attendance Details</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Total Classes</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stuSubjectTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="studentAttendanceView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>My Attendance History</h3>
+                        <button class="btn btn-soft btn-sm" onclick="downloadStudentReport()">Download CSV</button>
+                    </div>
+                    <div class="filters-bar">
+                        <input type="text" id="stuHistSubject" placeholder="Filter by subject...">
+                        <select id="stuHistStatus">
+                            <option value="">All Statuses</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                        <input type="date" id="stuHistStart">
+                        <input type="date" id="stuHistEnd">
+                        <button class="btn btn-primary btn-sm" onclick="loadStudentHistory(1)">Apply Filters</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Class / Section</th>
+                                    <th>Faculty</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stuHistoryTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="stuHistoryPagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <div id="studentWeeklyView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Weekly Attendance Report</h3>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="date" id="stuWeeklyRefDate" onchange="loadStudentWeeklyReport()">
+                            <button class="btn btn-soft btn-sm" onclick="downloadStudentReport()">Export CSV</button>
+                        </div>
+                    </div>
+                    <div id="stuWeeklyReportContent"></div>
+                </div>
+            </div>
+
+            <!-- ==================== FACULTY VIEWS ==================== -->
+            <div id="facultyDashboardView" class="role-view hidden">
+                <div class="card" style="background: linear-gradient(135deg, #eef3ff, #f3efff); border:none;">
+                    <h3 id="facWelcomeName">Welcome, Faculty!</h3>
+                    <p id="facAssignedSummary" style="color:var(--text-muted); font-size:0.9rem;"></p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Assigned Students</div>
+                        <div class="stat-value" id="facTotalStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Present Today</div>
+                        <div class="stat-value" style="color:var(--success);" id="facPresentToday">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Absent Today</div>
+                        <div class="stat-value" style="color:var(--danger);" id="facAbsentToday">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Attendance %</div>
+                        <div class="stat-value" style="color:var(--primary);" id="facTodayPct">0%</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Weekly Absentees (Assigned Classes)</h3>
+                            <span class="badge badge-absent" id="facWeeklyAbsentBadge">0</span>
+                        </div>
+                        <div id="facWeeklyAbsenteesWrap"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Attendance Activity</h3>
+                        </div>
+                        <div id="facRecentActivityWrap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="facultyMarkView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Mark Daily Attendance</h3>
+                    </div>
+                    <div class="filters-bar">
+                        <select id="facMarkSectionSelect" onchange="onFacultyMarkSectionChange()"></select>
+                        <input type="text" id="facMarkSubjectInput" placeholder="Subject (e.g. DBMS)" value="General">
+                        <input type="date" id="facMarkDateInput">
+                        <button class="btn btn-primary btn-sm" onclick="loadFacultySheet()">Load Student List</button>
+                    </div>
+                    <div id="facSheetActions" class="hidden" style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+                        <button class="btn btn-soft btn-sm" onclick="markAllSheet('Present')">Mark All Present</button>
+                        <button class="btn btn-outline btn-sm" onclick="markAllSheet('Absent')">Mark All Absent</button>
+                    </div>
+                    <div id="facMarkSheetBody"></div>
+                </div>
+            </div>
+
+            <div id="facultyManageView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Edit Attendance Records</h3>
+                    </div>
+                    <div class="filters-bar">
+                        <select id="facManageSectionSelect"></select>
+                        <input type="date" id="facManageDateInput">
+                        <input type="text" id="facManageSubjectInput" placeholder="Subject...">
+                        <select id="facManageStatusSelect">
+                            <option value="">All Statuses</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                        <input type="text" id="facManageSearchInput" placeholder="Search student...">
+                        <button class="btn btn-primary btn-sm" onclick="loadFacultyManageRecords(1)">Filter</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Student</th>
+                                    <th>Reg No</th>
+                                    <th>Class / Sec</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facManageTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="facManagePagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <div id="facultyReportsView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Weekly &amp; Monthly Attendance Reports</h3>
+                        <button class="btn btn-soft btn-sm" onclick="downloadFacultyReportCSV()">Download CSV</button>
+                    </div>
+                    <div class="filters-bar">
+                        <select id="facReportPeriod">
+                            <option value="weekly">Weekly</option>
+                            <option value="daily">Daily</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                        <input type="date" id="facReportDate">
+                        <select id="facReportSectionSelect"></select>
+                        <input type="text" id="facReportSubject" placeholder="Subject filter...">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
+                            <input type="checkbox" id="facReportBelow75" style="width:auto;"> Below 75% only
+                        </label>
+                        <button class="btn btn-primary btn-sm" onclick="loadFacultyReports()">Generate</button>
+                    </div>
+                    <div id="facReportsContent"></div>
+                </div>
+            </div>
+
+            <div id="facultyStudentsView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Assigned Class Students</h3>
+                    </div>
+                    <div class="filters-bar">
+                        <select id="facStudentsSectionSelect"></select>
+                        <input type="text" id="facStudentsSearch" placeholder="Search by name, email, reg no...">
+                        <button class="btn btn-primary btn-sm" onclick="loadFacultyStudents(1)">Search</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Reg No</th>
+                                    <th>Class / Section</th>
+                                    <th>Present / Total</th>
+                                    <th>Percentage</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facStudentsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="facStudentsPagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <!-- ==================== ADMIN VIEWS ==================== -->
+            <div id="adminDashboardView" class="role-view hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Students</div>
+                        <div class="stat-value" id="admTotalStudents">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Faculty</div>
+                        <div class="stat-value" id="admTotalFaculty">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Classes &amp; Sections</div>
+                        <div class="stat-value" id="admTotalClasses">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">College Attendance %</div>
+                        <div class="stat-value" style="color:var(--primary);" id="admOverallPct">0%</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Weekly Absentees (All Sections)</h3>
+                            <span class="badge badge-absent" id="admWeeklyAbsentBadge">0</span>
+                        </div>
+                        <div id="admWeeklyAbsenteesWrap"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent College Attendance Activity</h3>
+                        </div>
+                        <div id="admRecentActivityWrap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminStudentsView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Manage Student Accounts</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openAdminUserModal('student')">+ Add Student</button>
+                    </div>
+                    <div class="filters-bar">
+                        <input type="text" id="admStuSearch" placeholder="Search name, email, reg no...">
+                        <input type="text" id="admStuClassFilter" placeholder="Class (e.g. CSE-II)">
+                        <input type="text" id="admStuSectionFilter" placeholder="Section (e.g. A)">
+                        <button class="btn btn-soft btn-sm" onclick="loadAdminUsers('student', 1)">Filter</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Reg No</th>
+                                    <th>Class / Section</th>
+                                    <th>Department</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admStudentsTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="admStudentsPagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <div id="adminFacultyView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Manage Faculty Accounts</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openAdminUserModal('faculty')">+ Add Faculty</button>
+                    </div>
+                    <div class="filters-bar">
+                        <input type="text" id="admFacSearch" placeholder="Search name or email...">
+                        <button class="btn btn-soft btn-sm" onclick="loadAdminUsers('faculty', 1)">Search</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Assigned Classes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admFacultyTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="admFacultyPagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <div id="adminClassesView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Manage Classes, Sections &amp; Faculty Assignments</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openAdminClassModal()">+ Add Class / Section</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Class</th>
+                                    <th>Section</th>
+                                    <th>Subject</th>
+                                    <th>Assigned Faculty</th>
+                                    <th>Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admClassesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminAttendanceView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>All College Attendance Records</h3>
+                    </div>
+                    <div class="filters-bar">
+                        <input type="date" id="admAttDate">
+                        <input type="text" id="admAttClass" placeholder="Class...">
+                        <input type="text" id="admAttSection" placeholder="Section...">
+                        <input type="text" id="admAttSubject" placeholder="Subject...">
+                        <select id="admAttStatus">
+                            <option value="">All Statuses</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                        <input type="text" id="admAttSearch" placeholder="Search student...">
+                        <button class="btn btn-primary btn-sm" onclick="loadAdminAttendance(1)">Filter</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Student</th>
+                                    <th>Reg No</th>
+                                    <th>Class / Sec</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admAttendanceTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="admAttendancePagination" class="pagination"></div>
+                </div>
+            </div>
+
+            <div id="adminReportsView" class="role-view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>College-Wide Attendance Reports</h3>
+                        <button class="btn btn-soft btn-sm" onclick="downloadAdminReportCSV()">Download CSV</button>
+                    </div>
+                    <div class="filters-bar">
+                        <select id="admReportPeriod">
+                            <option value="weekly">Weekly</option>
+                            <option value="daily">Daily</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                        <input type="date" id="admReportDate">
+                        <input type="text" id="admReportClass" placeholder="Class...">
+                        <input type="text" id="admReportSection" placeholder="Section...">
+                        <input type="text" id="admReportSubject" placeholder="Subject...">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
+                            <input type="checkbox" id="admReportBelow75" style="width:auto;"> Below 75% only
+                        </label>
+                        <button class="btn btn-primary btn-sm" onclick="loadAdminReports()">Generate</button>
+                    </div>
+                    <div id="admReportsContent"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</section>
+
+<!-- VIEW PROFILE MODAL -->
+<div id="viewProfileModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>My Profile</h3>
+            <button class="modal-close" onclick="closeModal('viewProfileModal')">×</button>
+        </div>
+        <div id="viewProfileBody"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+            <button class="btn btn-soft" onclick="closeModal('viewProfileModal'); openEditProfileModal()">Edit Profile</button>
+            <button class="btn btn-outline" onclick="closeModal('viewProfileModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="editProfileModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Edit Profile</h3>
+            <button class="modal-close" onclick="closeModal('editProfileModal')">×</button>
+        </div>
+        <form onsubmit="saveProfile(event)">
+            <div class="form-group">
+                <label for="editProfileName">Full Name</label>
+                <input type="text" id="editProfileName" required>
+            </div>
+            <div class="form-group">
+                <label for="editProfileEmail">Email Address</label>
+                <input type="email" id="editProfileEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="editProfileDept">Department</label>
+                <input type="text" id="editProfileDept" placeholder="e.g. Computer Science">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('editProfileModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SETTINGS / CHANGE PASSWORD MODAL -->
+<div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Account Settings &amp; Security</h3>
+            <button class="modal-close" onclick="closeModal('settingsModal')">×</button>
+        </div>
+        <form onsubmit="changePassword(event)">
+            <div class="form-group">
+                <label for="currentPasswordInput">Current Password</label>
+                <div class="password-wrap">
+                    <input type="password" id="currentPasswordInput" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('currentPasswordInput', this)">👁</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="newPasswordInput">New Password (min 6 characters)</label>
+                <div class="password-wrap">
+                    <input type="password" id="newPasswordInput" minlength="6" required>
+                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPasswordInput', this)">👁</button>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('settingsModal')">Close</button>
+                <button type="submit" class="btn btn-primary">Update Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ADMIN ADD/EDIT USER MODAL -->
+<div id="adminUserModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="adminUserModalTitle">Add User</h3>
+            <button class="modal-close" onclick="closeModal('adminUserModal')">×</button>
+        </div>
+        <form onsubmit="saveAdminUser(event)">
+            <input type="hidden" id="admUserId">
+            <input type="hidden" id="admUserRole">
+            <div class="form-group">
+                <label for="admUserName">Full Name</label>
+                <input type="text" id="admUserName" required>
+            </div>
+            <div class="form-group">
+                <label for="admUserEmail">Email</label>
+                <input type="email" id="admUserEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="admUserPassword">Password <small id="admUserPwdHint" style="color:var(--text-muted);"></small></label>
+                <input type="password" id="admUserPassword" placeholder="Min 6 characters">
+            </div>
+            <div class="form-row">
+                <div class="form-group" id="admUserRegGroup">
+                    <label for="admUserRegNo">Register Number</label>
+                    <input type="text" id="admUserRegNo" placeholder="e.g. 24CS001">
+                </div>
+                <div class="form-group">
+                    <label for="admUserDept">Department</label>
+                    <input type="text" id="admUserDept" placeholder="e.g. CSE">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="admUserClass">Class</label>
+                    <input type="text" id="admUserClass" placeholder="e.g. CSE-II">
+                </div>
+                <div class="form-group">
+                    <label for="admUserSection">Section</label>
+                    <input type="text" id="admUserSection" placeholder="e.g. A">
+                </div>
+            </div>
+            <div class="form-group hidden" id="admUserSubjectGroup">
+                <label for="admUserSubject">Assigned Subject</label>
+                <input type="text" id="admUserSubject" placeholder="e.g. Operating Systems">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('adminUserModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ADMIN ADD/EDIT CLASS MODAL -->
+<div id="adminClassModal" class="modal hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="adminClassModalTitle">Add Class / Section</h3>
+            <button class="modal-close" onclick="closeModal('adminClassModal')">×</button>
+        </div>
+        <form onsubmit="saveAdminClass(event)">
+            <input type="hidden" id="admClassId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="admClassName">Class Name</label>
+                    <input type="text" id="admClassName" placeholder="e.g. CSE-II" required>
+                </div>
+                <div class="form-group">
+                    <label for="admClassSection">Section</label>
+                    <input type="text" id="admClassSection" placeholder="e.g. A" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="admClassSubject">Subject</label>
+                <input type="text" id="admClassSubject" placeholder="e.g. Data Structures" required>
+            </div>
+            <div class="form-group">
+                <label for="admClassFacultySelect">Assign Faculty</label>
+                <select id="admClassFacultySelect">
+                    <option value="">-- Unassigned --</option>
+                </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('adminClassModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Class</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- STUDENT HISTORY MODAL (FOR FACULTY) -->
+<div id="studentHistoryModal" class="modal hidden">
+    <div class="modal-card" style="max-width:650px;">
+        <div class="modal-header">
+            <h3 id="stuHistoryModalTitle">Student Attendance History</h3>
+            <button class="modal-close" onclick="closeModal('studentHistoryModal')">×</button>
+        </div>
+        <div id="stuHistoryModalBody"></div>
+    </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal hidden">
+    <div class="modal-card" style="max-width:420px;">
+        <div class="modal-header">
+            <h3 id="confirmModalTitle">Confirm Action</h3>
+            <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
+        </div>
+        <p id="confirmModalMessage" style="color:var(--text-muted); margin-bottom:20px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+            <button id="confirmModalOkBtn" class="btn btn-danger">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
