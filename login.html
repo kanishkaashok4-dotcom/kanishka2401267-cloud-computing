@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Elevate</title>
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body class="login-body">
+
+    <div class="login-card">
+        <h2>Elevate<span>.</span></h2>
+
+        <h1>Welcome Back!</h1>
+        <p>Login to start building your professional resume.</p>
+
+        <form onsubmit="login(event)">
+            <label>Email Address</label>
+            <input type="email" id="email"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" id="password"
+                   placeholder="Enter your password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="back-link">
+            <a href="index.html">← Back to Home</a>
+        </p>
+    </div>
+
+    <script src="log.js"></script>
+</body>
+</html>
